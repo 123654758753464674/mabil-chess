@@ -1,0 +1,82 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mabil.chessguide'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.mabil.chessguide"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        ndk { abiFilters "arm64-v8a" }   // 갤럭시 폰은 거의 다 arm64
+    }
+
+    // 어디서 빌드해도(스튜디오든 GitHub든) 같은 도장(서명)으로 만들어서, 앱을 지우지 않고 덮어 설치할 수 있어
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true               // 엔진을 폰에 풀어놔야 실행할 수 있어
+            keepDebugSymbols += ['**/*.so']         // 엔진 파일을 건드리지 않기
+        }
+    }
+}
+
+// ---------------------------------------------------------------
+// 스톡피시 엔진 자동 내려받기 (처음 빌드할 때 딱 한 번, 약 80MB)
+// 실패하면: 설명서의 "엔진 파일" 부분을 보고 직접 넣어도 돼.
+// ---------------------------------------------------------------
+def sfUrl = "https://github.com/official-stockfish/Stockfish/releases/download/sf_19/stockfish-android-arm64-universal.tar.gz"
+def sfTarget = file("src/main/jniLibs/arm64-v8a/libstockfish.so")
+
+tasks.register("downloadStockfish") {
+    onlyIf { !sfTarget.exists() }
+    doLast {
+        def tmp = new File(buildDir, "stockfish-tmp")
+        tmp.deleteDir()
+        tmp.mkdirs()
+        def gz = new File(tmp, "stockfish.tar.gz")
+        println "스톡피시 엔진 내려받는 중... (약 80MB, 처음 한 번만)"
+        def conn = new URL(sfUrl).openConnection()
+        conn.connectTimeout = 30000
+        conn.readTimeout = 120000
+        conn.inputStream.withCloseable { ins ->
+            gz.withOutputStream { os -> os << ins }
+        }
+        def outDir = new File(tmp, "x")
+        copy {
+            from tarTree(resources.gzip(gz))
+            into outDir
+        }
+        // 압축 안에서 제일 큰 파일이 엔진이야
+        def bin = fileTree(outDir).files.max { it.length() }
+        if (bin == null || bin.length() < 1000000) {
+            throw new GradleException("엔진 파일을 못 찾았어요")
+        }
+        sfTarget.parentFile.mkdirs()
+        java.nio.file.Files.copy(bin.toPath(), sfTarget.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        tmp.deleteDir()
+        println "엔진 준비 끝: " + sfTarget
+    }
+}
+
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn "downloadStockfish"
+}

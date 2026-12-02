@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#1E3A8A" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#2B4FB5" android:pathData="M0,0h108v54h-108z" />
+
+    <!-- 은은하게 빛나는 체스 네모 두 개 (출발: 초록 / 도착: 하늘) -->
+    <path android:fillColor="#1822C55E" android:pathData="M8,58h36v36h-36z" />
+    <path android:fillColor="#2822C55E" android:pathData="M11,61h30v30h-30z" />
+    <path android:fillColor="#B322C55E" android:strokeColor="#15803D" android:strokeWidth="1.6"
+        android:pathData="M14,64h24v24h-24z" />
+
+    <path android:fillColor="#1838BDF8" android:pathData="M64,14h36v36h-36z" />
+    <path android:fillColor="#2838BDF8" android:pathData="M67,17h30v30h-30z" />
+    <path android:fillColor="#B338BDF8" android:strokeColor="#0369A1" android:strokeWidth="1.6"
+        android:pathData="M70,20h24v24h-24z" />
+</vector>
